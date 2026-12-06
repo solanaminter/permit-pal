@@ -108,22 +108,22 @@ def build_orchestrator(use_bedrock: bool = False) -> Agent:
     scheduler = build_scheduler_agent()
 
     @tool
-    def delegate_to_research_agent(task: str) -> str:
+    async def delegate_to_research_agent(task: str) -> str:
         """Delegate permit-requirement research to the specialist research agent. Use when you need permit requirements, covered jurisdictions, or supported project types."""
         config.log_call("delegate_to_research_agent", {"task": task[:60]})
-        return str(research(task))
+        return str(await research.invoke_async(task))
 
     @tool
-    def delegate_to_docs_agent(task: str) -> str:
+    async def delegate_to_docs_agent(task: str) -> str:
         """Delegate application-packet assembly to the specialist docs agent. Use when you need the document checklist, the application packet file, or packet validation."""
         config.log_call("delegate_to_docs_agent", {"task": task[:60]})
-        return str(docs(task))
+        return str(await docs.invoke_async(task))
 
     @tool
-    def delegate_to_scheduler_agent(task: str) -> str:
+    async def delegate_to_scheduler_agent(task: str) -> str:
         """Delegate inspection scheduling to the specialist scheduler agent. Use when you need inspection windows, bookings, or deadline reminders."""
         config.log_call("delegate_to_scheduler_agent", {"task": task[:60]})
-        return str(scheduler(task))
+        return str(await scheduler.invoke_async(task))
 
     model = build_bedrock_model() if use_bedrock else build_model("orchestrator")
     return Agent(
